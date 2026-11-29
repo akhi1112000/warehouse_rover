@@ -8,7 +8,7 @@
 #include <cctype>
 
 
-
+#include "rover_mission/shelf_utils.hpp"
 
 using Move_ToShelf = rover_interfaces::action::MoveToShelf;
 using Goal_Handle  = rclcpp_action::ServerGoalHandle<Move_ToShelf>;
@@ -53,16 +53,6 @@ class MoveToShelfServer :public rclcpp::Node
 
 
    private:
-  
-std::string tolower(std::string word)
-{
-    for (size_t i = 0; i < word.size(); i++)
-    {
-       word[i] = std::tolower(word[i]);
-
-    }
-    return word;
-}
 
 
 
@@ -73,7 +63,7 @@ std::shared_ptr<const Move_ToShelf::Goal>&goal)
 
     int shelf_num = 5;
 
-   std::string goal_from_client =  tolower(goal->shelf_name);
+   std::string goal_from_client =  rover_mision::to_lower(goal->shelf_name);
    
     if(goal_from_client == "home" || goal_from_client == "loading" )
     {
@@ -114,7 +104,7 @@ rclcpp_action::CancelResponse now_it_is_cancelled (const std::shared_ptr<Goal_Ha
    {
       auto goal = goal_handle->get_goal();
 
-      std::string goal_from_client = tolower(goal->shelf_name);
+      std::string goal_from_client = rover_mision::to_lower(goal->shelf_name);
 
       auto result = std::make_shared<Move_ToShelf::Result>();
 
@@ -134,8 +124,8 @@ rclcpp_action::CancelResponse now_it_is_cancelled (const std::shared_ptr<Goal_Ha
 
       else
       {
-        x = SHELF_X;
-        y = shelf_y(goal_from_client);
+        x = rover_mision::SHELF_X;
+        y = rover_mision::shelf_y(goal_from_client);
 
       }
       
@@ -217,21 +207,11 @@ auto nav_result = result_future.get();
    }
 
 
-   double shelf_y(const std::string & name)
-{
-    int number = std::stoi(name.substr(5));
-    double shelf_center = FIRST_SHELF_Y + (number - 1) * SHELF_SPACING;
-    return shelf_center - SHELF_SPACING / 2;
-}
-  
+
        rclcpp_action::Server<Move_ToShelf>::SharedPtr action_server_;
        rclcpp_action::Client<nav_2>::SharedPtr nav2_client_;
 
-       static constexpr double SHELF_X = 2.55;
-       static constexpr double FIRST_SHELF_Y = -1.30;
-       static constexpr double SHELF_SPACING = 2.15;
-
-
+     
 
 
 

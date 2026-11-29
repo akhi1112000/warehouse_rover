@@ -13,6 +13,8 @@ find_package(nav2_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(rover_interfaces REQUIRED)
 
+include_directories(include)
+
 add_executable(rover_action src/move_to_shelf_server.cpp)
 ament_target_dependencies(rover_action rclcpp rclcpp_action nav2_msgs geometry_msgs rover_interfaces)
 
@@ -29,5 +31,9 @@ install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}
 )
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_shelf_utils test/test_shelf_utils.cpp)
+endif()
 
 ament_package()

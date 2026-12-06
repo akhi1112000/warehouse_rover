@@ -1,0 +1,12 @@
+services:
+  rover:
+    build: .
+    image: warehouse_rover
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    devices:
+      - /dev/dri
+    command: bash -c "source install/setup.bash && ros2 launch rover_mission bringup.launch.py"

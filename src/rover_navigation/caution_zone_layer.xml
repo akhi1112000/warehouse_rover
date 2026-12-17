@@ -1,0 +1,5 @@
+<library path="rover_navigation">
+  <class type="rover_navigation::CautionZoneLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Caution zone around the loading station</description>
+  </class>
+</library>

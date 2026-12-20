@@ -17,7 +17,7 @@ with open(name) as f:
 fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))
 
 left.plot(tx, ty, label='ground truth')
-left.plot(ox, oy, label='wheel odometry')
+left.plot(ox, oy, label=name.replace('.csv', ''))
 left.set_aspect('equal')
 left.set_title('Path')
 left.set_xlabel('x [m]')

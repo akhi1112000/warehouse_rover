@@ -1,5 +1,6 @@
 import rclpy
 import math
+import sys
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
 
@@ -9,10 +10,10 @@ class DriftLogger(Node):
         super().__init__('drift_logger')
         self.odom = None
         self.truth = None
-        self.create_subscription(Odometry, '/diff_drive_controller/odom', self.on_odom, 10)
+        self.create_subscription(Odometry, sys.argv[1], self.on_odom, 10)
         self.create_subscription(Odometry, '/ground_truth', self.on_truth, 10)
         self.t = 0.0
-        self.file = open('drift_odom.csv', 'w')
+        self.file = open(sys.argv[2], 'w')
         self.file.write('t,odom_x,odom_y,truth_x,truth_y,error\n')
         self.create_timer(0.5, self.save_row)
 

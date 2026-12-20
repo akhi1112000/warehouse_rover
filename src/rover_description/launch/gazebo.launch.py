@@ -81,6 +81,16 @@ def generate_launch_description():
     
         )
 
+    ekf=Node(
+        package='robot_localization',
+        executable='ekf_node',
+        name='ekf_filter_node',
+        parameters=[os.path.join(pkg_dir, 'config', 'ekf.yaml')],
+        remappings=[('odometry/filtered', '/odom')],
+        output='screen'
+
+    )
+
 
 
     return LaunchDescription([
@@ -90,7 +100,8 @@ def generate_launch_description():
         bridge,
         rviz,
         jsb_spawner,
-        diff_drive_spawner
+        diff_drive_spawner,
+        ekf
         
         
         

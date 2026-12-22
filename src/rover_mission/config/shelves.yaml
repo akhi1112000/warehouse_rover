@@ -1,0 +1,11 @@
+move_to_shelf_server:
+  ros__parameters:
+    locations:
+      home:     [0.0, 0.0]
+      loading:  [-5.8,4.3]
+      rack_1:   [2.55,-2.375]
+      rack_2:   [2.55, -0.225]
+      rack_3:   [2.55,1.925]
+      rack_4:   [2.55, 4.075]
+      rack_5:   [2.55,6.225]
+      

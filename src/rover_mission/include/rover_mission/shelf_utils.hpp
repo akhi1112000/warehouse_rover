@@ -15,16 +15,9 @@ namespace rover_mision
         return word;
         
     }
-    constexpr double SHELF_X = 2.55;
-    constexpr double FIRST_SHELF_Y = -1.30;
-    constexpr double SHELF_SPACING = 2.15;
+    
 
-    inline double shelf_y(const std::string & name)
-{
-    int number = std::stoi(name.substr(5));
-    double shelf_center = FIRST_SHELF_Y + (number - 1) * SHELF_SPACING;
-    return shelf_center - SHELF_SPACING / 2;
-}
+   
 
 
 }

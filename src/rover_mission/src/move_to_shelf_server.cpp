@@ -9,6 +9,8 @@
 
 
 #include "rover_mission/shelf_utils.hpp"
+#include <map>
+#include <vector>
 
 using Move_ToShelf = rover_interfaces::action::MoveToShelf;
 using Goal_Handle  = rclcpp_action::ServerGoalHandle<Move_ToShelf>;
@@ -20,9 +22,24 @@ class MoveToShelfServer :public rclcpp::Node
 {
 
    public:
-   MoveToShelfServer():Node("move_to_shelf_server")
+   MoveToShelfServer():Node("move_to_shelf_server",rclcpp::NodeOptions().automatically_declare_parameters_from_overrides(true))
    {
        RCLCPP_INFO(this->get_logger(),"it is created !");
+
+       std::map<std::string , std::vector<double>> params;
+       this->get_parameters("locations",params);
+       for(const auto&[name,pos] :params)
+       {
+         if(pos.size() !=2)
+         {
+            RCLCPP_WARN(this->get_logger(), "Location '%s' needs [x, y], skipped", name.c_str());
+            continue;
+         }
+         location_[name] = {pos[0], pos[1]};
+         RCLCPP_INFO(this->get_logger(), "Location '%s' = (%.2f, %.2f)", name.c_str(), pos[0], pos[1]);
+
+
+       }
 
 
        action_server_= rclcpp_action::create_server<Move_ToShelf>(this,"MyRover_action",
@@ -57,7 +74,7 @@ class MoveToShelfServer :public rclcpp::Node
 
 
    rclcpp_action::GoalResponse still_need_torespond(const rclcpp_action::GoalUUID &UUID,
-std::shared_ptr<const Move_ToShelf::Goal>&goal)
+                                          std::shared_ptr<const Move_ToShelf::Goal>&goal)
    {
     (void)UUID;
 
@@ -210,6 +227,7 @@ auto nav_result = result_future.get();
 
        rclcpp_action::Server<Move_ToShelf>::SharedPtr action_server_;
        rclcpp_action::Client<nav_2>::SharedPtr nav2_client_;
+       std::map<std::string,std::pair<double,double>> location_;
 
      
 

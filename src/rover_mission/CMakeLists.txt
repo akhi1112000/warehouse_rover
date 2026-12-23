@@ -32,6 +32,7 @@ install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_shelf_utils test/test_shelf_utils.cpp)
+  ament_add_gtest(test_order_queue test/test_order_queue.cpp)
 endif()
 
 ament_package()

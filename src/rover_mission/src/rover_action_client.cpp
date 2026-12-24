@@ -1,8 +1,11 @@
 #include "rclcpp_action/rclcpp_action.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rover_interfaces/action/move_to_shelf.hpp"
+#include <vector>
 #include <thread>
 #include <chrono>
+#include "rover_mission/order_queue.hpp"
+
 
 using Move_ToShelf = rover_interfaces::action::MoveToShelf;
 using Goal_Handle = rclcpp_action::ServerGoalHandle<Move_ToShelf>;
@@ -11,8 +14,48 @@ class rover_client : public rclcpp::Node
 {
     public:
     rover_client():Node("action_client")
+
+
+    
+    
+    
     {
         rover_client_=rclcpp_action::create_client<Move_ToShelf>(this,"MyRover_action");
+
+        auto names = this->declare_parameter<std::vector<std::string>>
+        ("orders",std::vector<std::string>{});
+
+        auto prios = this->declare_parameter<std::vector<int64_t>>
+        ("priorities",std::vector<int64_t>{});
+
+
+        if(names.size() != prios.size())
+        {
+            RCLCPP_WARN(this->get_logger(),"The lenghts are not Equal !!");
+            return;
+        }
+
+        std::vector<rover_mision::Order>list;
+        
+        for (size_t i = 0; i < prios.size(); i++)
+        {
+            list.push_back({names[i],static_cast<int>(prios[i])});
+        }
+
+        orders_ = rover_mision::sort_oders(list);
+
+        for(const auto& s : orders_)
+        {
+            RCLCPP_INFO(this->get_logger(), "Order: %s (priority %d)", s.shelf.c_str(),s.priority);
+        }
+        
+
+
+
+
+
+
+
 
         if(rover_client_->wait_for_action_server(std::chrono::seconds(5)))
         {
@@ -66,42 +109,42 @@ class rover_client : public rclcpp::Node
     }
 
     void run_mision()
+{
+    int done = 0;
+    int failed = 0;
+
+    for (const auto& order : orders_)
     {
+        RCLCPP_INFO(this->get_logger(), "=== ORDER: %s (priority %d) ===", order.shelf.c_str(), order.priority);
 
-        if(go_to_try("rack_2")==false)
+        if (!go_to_try(order.shelf))
         {
-          RCLCPP_ERROR(this->get_logger(), "THE ROBOT DID NOT ARRIVE !");
-          go_to("home");
-          return;
+            RCLCPP_WARN(this->get_logger(), "ORDER %s FAILED at the shelf, skipping", order.shelf.c_str());
+            failed++;
+            continue;
         }
 
-
-       
-
-        if(go_to_try("loading")==false)
+        if (!go_to_try("loading"))
         {
-          RCLCPP_ERROR(this->get_logger(), "THE ROBOT DID NOT ARRIVE !");
-          go_to("home");
-          return;
+            RCLCPP_WARN(this->get_logger(), "ORDER %s FAILED at loading, skipping", order.shelf.c_str());
+            failed++;
+            continue;
         }
 
-        
-        RCLCPP_INFO(this->get_logger(),"THE ROVER IS UNLOADING");
+        RCLCPP_INFO(this->get_logger(), "THE ROVER IS UNLOADING");
         std::this_thread::sleep_for(std::chrono::seconds(3));
-
-
-        if(go_to_try("home")==false)
-        {
-          RCLCPP_ERROR(this->get_logger(), "THE ROBOT DID NOT ARRIVE HOME!");
-          return;
-        }
-
-
-        RCLCPP_INFO(this->get_logger(), "THE ROBOT ARRIVED HOME !");
-
-        
-      
+        done++;
     }
+
+    RCLCPP_INFO(this->get_logger(), "ORDERS DONE: %d, FAILED: %d", done, failed);
+
+    if (!go_to_try("home"))
+    {
+        RCLCPP_ERROR(this->get_logger(), "THE ROBOT DID NOT ARRIVE HOME!");
+        return;
+    }
+    RCLCPP_INFO(this->get_logger(), "THE ROBOT ARRIVED HOME !");
+}
 
     bool go_to_try(const std::string &goal)
     {
@@ -125,6 +168,7 @@ class rover_client : public rclcpp::Node
 
 
     rclcpp_action::Client<Move_ToShelf>::SharedPtr rover_client_;
+    std::vector<rover_mision::Order> orders_;
 
     
 

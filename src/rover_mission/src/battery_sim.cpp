@@ -60,7 +60,7 @@ class BatterySim : public rclcpp::Node
 
         sensor_msgs::msg::BatteryState msg;
         double far_charger_zone = std::hypot((last_x_ - charger_x_) , (last_y_-charger_y_));
-        bool  at_charger = far_charger_zone < 0.6;
+        bool  at_charger = far_charger_zone < charger_radius_;
         
         if(at_charger)
         {
@@ -97,7 +97,7 @@ class BatterySim : public rclcpp::Node
            double distance_=0;
             double last_distance=0;
              bool is_first = true;
-              bool at_charger = true;
+             
              rclcpp::Publisher<sensor_msgs::msg::BatteryState>::SharedPtr battery_pub_;
              rclcpp::TimerBase::SharedPtr alarm_;
         

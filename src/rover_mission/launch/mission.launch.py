@@ -28,11 +28,19 @@ def generate_launch_description():
             output='screen',
         )
 
+        battery = Node(
+            package='rover_mission',
+            executable='battery_sim',
+            parameters=[{'use_sim_time':True}],
+            output='screen',
+        )
+
 
                 
 
 
         return LaunchDescription([
             rover_server,
-            rover_client
+            rover_client,
+            battery
         ])

@@ -128,8 +128,9 @@ class rover_client : public rclcpp::Node
 
         if(battery_ < low_battery_)
         {
-            go_charge();
             RCLCPP_WARN(this->get_logger(), "battert is low %.0f%%", battery_.load()*100);
+            go_charge();
+            
         }
         if (!go_to_try(order.shelf))
         {

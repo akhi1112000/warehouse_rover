@@ -5,7 +5,8 @@
 #include <thread>
 #include <chrono>
 #include "rover_mission/order_queue.hpp"
-
+#include "sensor_msgs/msg/battery_state.hpp"
+#include <atomic>
 
 using Move_ToShelf = rover_interfaces::action::MoveToShelf;
 using Goal_Handle = rclcpp_action::ServerGoalHandle<Move_ToShelf>;
@@ -21,6 +22,14 @@ class rover_client : public rclcpp::Node
     
     {
         rover_client_=rclcpp_action::create_client<Move_ToShelf>(this,"MyRover_action");
+
+
+
+        sub_ = this->create_subscription<sensor_msgs::msg::BatteryState>("/battery_state",10,[this]
+            (const sensor_msgs::msg::BatteryState::SharedPtr msg){on_battery(msg);});
+
+
+
 
         auto names = this->declare_parameter<std::vector<std::string>>
         ("orders",std::vector<std::string>{});
@@ -117,6 +126,11 @@ class rover_client : public rclcpp::Node
     {
         RCLCPP_INFO(this->get_logger(), "=== ORDER: %s (priority %d) ===", order.shelf.c_str(), order.priority);
 
+        if(battery_ < low_battery_)
+        {
+            go_charge();
+            RCLCPP_WARN(this->get_logger(), "battert is low %.0f%%", battery_.load()*100);
+        }
         if (!go_to_try(order.shelf))
         {
             RCLCPP_WARN(this->get_logger(), "ORDER %s FAILED at the shelf, skipping", order.shelf.c_str());
@@ -158,17 +172,54 @@ class rover_client : public rclcpp::Node
 
 
     }
+
+ 
+   void on_battery( const sensor_msgs::msg::BatteryState::SharedPtr& msg)
+   {
+
    
+
+   battery_ = msg->percentage;
+    
+   RCLCPP_INFO(this->get_logger(), "THE ROVER battery_ '%.2f' %%",battery_.load()*100);
+
+    
+   }
    
     void parallel()
     {
         std::thread([this](){run_mision();}).detach();
     }
 
+    void go_charge()
+    {
+        if(go_to_try("charger") == false)
+        {
+            RCLCPP_WARN(this->get_logger(), "THE ROVER FAILED TO GET THE CHARGER STATION ");
+            return;
+        }
 
+        else
+        {
+        RCLCPP_INFO(this->get_logger(), "THE ROVER MANAGED TO GET THE CHARGER STATION ");
+        }
+
+        while (rclcpp::ok() && battery_ < 0.95)
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+        
+
+        
+    }
+
+
+    std::atomic<double> battery_ {1.0};
 
     rclcpp_action::Client<Move_ToShelf>::SharedPtr rover_client_;
     std::vector<rover_mision::Order> orders_;
+    rclcpp::Subscription<sensor_msgs::msg::BatteryState>::SharedPtr sub_;
+    double low_battery_ = 0.3;
 
     
 

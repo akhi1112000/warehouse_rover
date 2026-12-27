@@ -12,17 +12,22 @@ find_package(rclcpp_action REQUIRED)
 find_package(nav2_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(rover_interfaces REQUIRED)
-
+find_package(nav_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 include_directories(include)
 
 add_executable(rover_action src/move_to_shelf_server.cpp)
-ament_target_dependencies(rover_action rclcpp rclcpp_action nav2_msgs geometry_msgs rover_interfaces)
+ament_target_dependencies(rover_action rclcpp rclcpp_action nav2_msgs geometry_msgs rover_interfaces sensor_msgs)
 
 add_executable(rover_client src/rover_action_client.cpp)
-ament_target_dependencies(rover_client rclcpp rclcpp_action nav2_msgs geometry_msgs rover_interfaces)
+ament_target_dependencies(rover_client rclcpp rclcpp_action nav2_msgs geometry_msgs rover_interfaces sensor_msgs )
 
 
-install(TARGETS rover_action rover_client
+add_executable(battery_sim src/battery_sim.cpp)
+ament_target_dependencies(battery_sim rclcpp nav_msgs sensor_msgs)
+
+
+install(TARGETS rover_action rover_client battery_sim
 
   DESTINATION lib/${PROJECT_NAME}
 )

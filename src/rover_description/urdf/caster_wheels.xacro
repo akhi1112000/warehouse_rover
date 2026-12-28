@@ -5,7 +5,7 @@
         <link name="${prefix}">
             <visual>
             <geometry>
-                <sphere radius="${caster_radius}"/>
+                <mesh filename="file://$(find rover_description)/meshes/rover_caster.dae"/>
             </geometry>
             </visual>
 

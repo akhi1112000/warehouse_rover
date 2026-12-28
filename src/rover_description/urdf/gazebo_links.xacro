@@ -6,7 +6,7 @@
   
   <visual>
     <geometry>
-      <box size="${camera_length} ${camera_width} ${camera_height}"/>
+             <mesh filename="file://$(find rover_description)/meshes/rover_camera.dae"/>
     </geometry>
   </visual>
 
@@ -53,7 +53,7 @@
   
   <visual>
     <geometry>
-      <box size="${laser_length} ${laser_width} ${laser_height}"/>
+      <mesh filename="file://$(find rover_description)/meshes/rover_lidar.dae"/>
     </geometry>
   </visual>
 

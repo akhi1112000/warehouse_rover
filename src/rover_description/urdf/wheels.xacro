@@ -10,7 +10,7 @@
   <origin rpy="1.57 0 0" xyz="0 0 0"/>
  
       <geometry>
-        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        <mesh filename="file://$(find rover_description)/meshes/rover_wheel.dae"/>
       </geometry>
   
   </visual>
@@ -41,7 +41,7 @@
   <origin rpy="1.57 0 0" xyz="0 0 0"/>
     
       <geometry>
-        <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        <mesh filename="file://$(find rover_description)/meshes/rover_wheel.dae"/>
       </geometry>
    
   </visual>

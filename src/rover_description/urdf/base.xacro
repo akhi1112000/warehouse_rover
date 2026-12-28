@@ -7,28 +7,10 @@
 
 
         <link name="base_link">
-   <visual>
-    <origin xyz="0 0 0.085" rpy="0 0 0"/>
+  <visual>
     <geometry>
-        <box size="${body_length} ${body_width} 0.13"/>
+        <mesh filename="file://$(find rover_description)/meshes/rover_body.dae"/>
     </geometry>
-    <material name="body_grey"/>
-</visual>
-
-<visual>
-    <origin xyz="0 0 -0.085" rpy="0 0 0"/>
-    <geometry>
-        <box size="${body_length} ${body_width} 0.13"/>
-    </geometry>
-    <material name="body_grey"/>
-</visual>
-
-<visual>
-    <origin xyz="0 0 0" rpy="0 0 0"/>
-    <geometry>
-        <box size="${body_length + 0.01} ${body_width + 0.01} 0.03"/>
-    </geometry>
-    <material name="warning_yellow"/>
 </visual>
 
     <collision>

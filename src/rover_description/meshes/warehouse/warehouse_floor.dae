@@ -1,0 +1,133 @@
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <created>2026-12-28T01:50:10.194843</created>
+    <modified>2026-12-28T01:50:10.194848</modified>
+    <unit name="meter" meter="1.0"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="floor_fx" name="floor_fx">
+      <profile_COMMON>
+        <newparam sid="floor_s">
+          <surface type="2D">
+            <init_from>floor_img</init_from>
+            <format>A8R8G8B8</format>
+          </surface>
+        </newparam>
+        <newparam sid="floor_t">
+          <sampler2D>
+            <source>floor_s</source>
+          </sampler2D>
+        </newparam>
+        <technique sid="common">
+          <phong>
+            <emission>
+              <color>0.0 0.0 0.0 1.0</color>
+            </emission>
+            <ambient>
+              <color>1.0 1.0 1.0 1.0</color>
+            </ambient>
+            <diffuse>
+              <texture texture="floor_t" texcoord="UV"/>
+            </diffuse>
+            <specular>
+              <color>0.12 0.12 0.12 1.0</color>
+            </specular>
+            <shininess>
+              <float>12.0</float>
+            </shininess>
+            <reflective>
+              <color>0.0 0.0 0.0 1.0</color>
+            </reflective>
+            <reflectivity>
+              <float>0.0</float>
+            </reflectivity>
+            <transparent>
+              <color>0.0 0.0 0.0 1.0</color>
+            </transparent>
+            <transparency>
+              <float>1.0</float>
+            </transparency>
+          </phong>
+        </technique>
+        <extra>
+          <technique profile="GOOGLEEARTH">
+            <double_sided>0</double_sided>
+          </technique>
+        </extra>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_geometries>
+    <geometry id="floor_g" name="floor">
+      <mesh>
+        <source id="v">
+          <float_array count="12" id="v-array">-10 -10 0 10 -10 0 10 10 0 -10 10 0</float_array>
+          <technique_common>
+            <accessor count="4" source="#v-array" stride="3">
+              <param type="float" name="X"/>
+              <param type="float" name="Y"/>
+              <param type="float" name="Z"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="n">
+          <float_array count="3" id="n-array">0 0 1</float_array>
+          <technique_common>
+            <accessor count="1" source="#n-array" stride="3">
+              <param type="float" name="X"/>
+              <param type="float" name="Y"/>
+              <param type="float" name="Z"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="uv">
+          <float_array count="8" id="uv-array">0 0 1 0 1 1 0 1</float_array>
+          <technique_common>
+            <accessor count="4" source="#uv-array" stride="2">
+              <param type="float" name="S"/>
+              <param type="float" name="T"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="v-vertices">
+          <input semantic="POSITION" source="#v"/>
+        </vertices>
+        <triangles count="2" material="r">
+          <input offset="0" semantic="VERTEX" source="#v-vertices"/>
+          <input offset="1" semantic="NORMAL" source="#n"/>
+          <input offset="2" semantic="TEXCOORD" source="#uv" set="0"/>
+          <p>0 0 0 1 0 1 2 0 2 0 0 0 2 0 2 3 0 3</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_images>
+    <image id="floor_img" name="floor_img">
+      <init_from>warehouse_floor.jpg</init_from>
+    </image>
+  </library_images>
+  <library_materials>
+    <material id="floor_m" name="floor">
+      <instance_effect url="#floor_fx"/>
+    </material>
+  </library_materials>
+  <library_visual_scenes>
+    <visual_scene id="s">
+      <node id="floor" name="floor">
+        <instance_geometry url="#floor_g">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="r" target="#floor_m">
+                <bind_vertex_input semantic="UV" input_semantic="TEXCOORD" input_set="0"/>
+              </instance_material>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#s"/>
+  </scene>
+</COLLADA>

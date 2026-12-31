@@ -374,5 +374,33 @@
   </link>
 </model>
 
+<!-- ===== moving people: drive them with /model/<name>/cmd_vel ===== -->
+<model name="person_1">
+  <pose>-8.5 -4.5 0.015 0 0 0</pose>
+  <link name="link">
+    <gravity>false</gravity>
+    <inertial>
+      <pose>0 0 0.9 0 0 0</pose>
+      <mass>75</mass>
+      <inertia><ixx>20</ixx><iyy>20</iyy><izz>2.4</izz></inertia>
+    </inertial>
+    <collision name="collision">
+      <pose>0 0 0.95 0 0 0</pose>
+      <geometry><cylinder><radius>0.25</radius><length>1.7</length></cylinder></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><mesh><uri>../meshes/warehouse/person.dae</uri></mesh></geometry>
+    </visual>
+  </link>
+  <plugin filename="gz-sim-velocity-control-system"
+          name="gz::sim::systems::VelocityControl"/>
+  <plugin filename="gz-sim-odometry-publisher-system"
+          name="gz::sim::systems::OdometryPublisher">
+    <odom_publish_frequency>20</odom_publish_frequency>
+    <odom_frame>world</odom_frame>
+    <robot_base_frame>person_1</robot_base_frame>
+  </plugin>
+</model>
+
   </world>
 </sdf>

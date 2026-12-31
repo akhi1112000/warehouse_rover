@@ -1,0 +1,140 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="worker">
+
+    <!-- solid part: what the robot can hit. Every other link is only the look -->
+    <link name="base">
+      <gravity>false</gravity>
+      <inertial><pose>0 0 0.9 0 0 0</pose><mass>75</mass><inertia><ixx>20</ixx><iyy>20</iyy><izz>2.4</izz></inertia></inertial>
+      <collision name="collision">
+        <pose>0 0 0.95 0 0 0</pose>
+        <geometry><cylinder><radius>0.25</radius><length>1.7</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <link name="torso">
+      <pose relative_to="base">0 0 0.90 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>5</mass><inertia><ixx>0.100</ixx><iyy>0.100</iyy><izz>0.100</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/torso.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="left_thigh">
+      <pose relative_to="torso">0 0.095 0 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>2</mass><inertia><ixx>0.040</ixx><iyy>0.040</iyy><izz>0.040</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/thigh.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="left_shin">
+      <pose relative_to="left_thigh">0 0 -0.42 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>1.5</mass><inertia><ixx>0.030</ixx><iyy>0.030</iyy><izz>0.030</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/shin.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="left_foot">
+      <pose relative_to="left_shin">0 0 -0.40 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>1</mass><inertia><ixx>0.020</ixx><iyy>0.020</iyy><izz>0.020</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/foot.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="left_upper_arm">
+      <pose relative_to="torso">0 0.2 0.485 0.05 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>1</mass><inertia><ixx>0.020</ixx><iyy>0.020</iyy><izz>0.020</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/upper_arm.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="left_forearm">
+      <pose relative_to="left_upper_arm">0 0 -0.27 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>0.8</mass><inertia><ixx>0.016</ixx><iyy>0.016</iyy><izz>0.016</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/forearm.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="right_thigh">
+      <pose relative_to="torso">0 -0.095 0 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>2</mass><inertia><ixx>0.040</ixx><iyy>0.040</iyy><izz>0.040</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/thigh.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="right_shin">
+      <pose relative_to="right_thigh">0 0 -0.42 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>1.5</mass><inertia><ixx>0.030</ixx><iyy>0.030</iyy><izz>0.030</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/shin.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="right_foot">
+      <pose relative_to="right_shin">0 0 -0.40 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>1</mass><inertia><ixx>0.020</ixx><iyy>0.020</iyy><izz>0.020</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/foot.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="right_upper_arm">
+      <pose relative_to="torso">0 -0.2 0.485 -0.05 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>1</mass><inertia><ixx>0.020</ixx><iyy>0.020</iyy><izz>0.020</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/upper_arm.dae</uri></mesh></geometry></visual>
+    </link>
+    <link name="right_forearm">
+      <pose relative_to="right_upper_arm">0 0 -0.27 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial><mass>0.8</mass><inertia><ixx>0.016</ixx><iyy>0.016</iyy><izz>0.016</izz></inertia></inertial>
+      <visual name="visual"><geometry><mesh><uri>meshes/forearm.dae</uri></mesh></geometry></visual>
+    </link>
+
+    <joint name="bob" type="prismatic">
+      <parent>base</parent><child>torso</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-0.3</lower><upper>0.3</upper></limit></axis>
+    </joint>
+    <joint name="left_hip" type="revolute">
+      <parent>torso</parent><child>left_thigh</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="left_knee" type="revolute">
+      <parent>left_thigh</parent><child>left_shin</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="left_ankle" type="revolute">
+      <parent>left_shin</parent><child>left_foot</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="left_shoulder" type="revolute">
+      <parent>torso</parent><child>left_upper_arm</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="left_elbow" type="revolute">
+      <parent>left_upper_arm</parent><child>left_forearm</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="right_hip" type="revolute">
+      <parent>torso</parent><child>right_thigh</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="right_knee" type="revolute">
+      <parent>right_thigh</parent><child>right_shin</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="right_ankle" type="revolute">
+      <parent>right_shin</parent><child>right_foot</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="right_shoulder" type="revolute">
+      <parent>torso</parent><child>right_upper_arm</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+    <joint name="right_elbow" type="revolute">
+      <parent>right_upper_arm</parent><child>right_forearm</child>
+      <axis><xyz>0 -1 0</xyz><limit><lower>-2</lower><upper>2</upper></limit></axis>
+    </joint>
+
+    <!-- moves the whole person: /model/<name>/cmd_vel -->
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl"/>
+
+    <!-- says where the person is: /model/<name>/odometry -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_publish_frequency>20</odom_publish_frequency>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base</robot_base_frame>
+    </plugin>
+
+    <!-- swings legs and arms with the walking speed -->
+    <plugin filename="WalkAnimation" name="rover_gazebo::WalkAnimation"/>
+  </model>
+</sdf>

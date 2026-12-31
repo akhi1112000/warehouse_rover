@@ -5,6 +5,10 @@
 #include <chrono>
 #include "sensor_msgs/msg/battery_state.hpp"
 
+#include "tf2_ros/buffer.h"
+#include "tf2_ros/transform_listener.h" 
+
+
 
 class BatterySim : public rclcpp::Node
 {
@@ -12,6 +16,9 @@ class BatterySim : public rclcpp::Node
     BatterySim():Node("battery_sim")
     {
         RCLCPP_INFO(this->get_logger(), "battery_sim started");
+
+        tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+        tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
         location_sub_ = this->create_subscription<nav_msgs::msg::Odometry>("/odom",10,
         [this](const nav_msgs::msg::Odometry::SharedPtr  msg){on_odom(msg);});
@@ -59,8 +66,22 @@ class BatterySim : public rclcpp::Node
         double moved = distance_ - last_distance ;
 
         sensor_msgs::msg::BatteryState msg;
-        double far_charger_zone = std::hypot((last_x_ - charger_x_) , (last_y_-charger_y_));
+
+        
+        double far_charger_zone = 10000.0;
+        
+
+        try
+        {
+            auto robot = tf_buffer_->lookupTransform("map","base_footprint",tf2::TimePointZero);
+            far_charger_zone = std::hypot((robot.transform.translation.x - charger_x_) , (robot.transform.translation.y -charger_y_));
+        }
+        catch(const tf2::TransformException & ex)
+        {
+            RCLCPP_WARN(this->get_logger(),"no map position yet: %s", ex.what());
+        }
         bool  at_charger = far_charger_zone < charger_radius_;
+        
         
         if(at_charger)
         {
@@ -97,10 +118,12 @@ class BatterySim : public rclcpp::Node
            double distance_=0;
             double last_distance=0;
              bool is_first = true;
+
              
              rclcpp::Publisher<sensor_msgs::msg::BatteryState>::SharedPtr battery_pub_;
              rclcpp::TimerBase::SharedPtr alarm_;
-        
+             std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+             std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
 
 };
 
